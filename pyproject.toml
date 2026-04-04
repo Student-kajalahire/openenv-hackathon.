@@ -1,0 +1,23 @@
+[project]
+name = "data-analyst-env"
+version = "1.0.0"
+description = "Real-world OpenEnv environment: AI agent cleans and analyzes messy CSV files"
+requires-python = ">=3.10"
+
+dependencies = [
+    "openenv-core",
+    "fastapi>=0.100",
+    "uvicorn[standard]",
+    "pydantic>=2.0",
+    "pandas>=2.0",
+    "numpy",
+    "openai>=1.0",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "httpx"]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"

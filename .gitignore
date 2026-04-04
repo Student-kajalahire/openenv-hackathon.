@@ -1,0 +1,18 @@
+# Environments
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Local env config with secrets
+.env
+
+# Build files
+*.egg-info/
+build/
+dist/
+
+# Logs
+*.log
+baseline_log.txt
+

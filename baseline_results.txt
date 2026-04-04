@@ -1,0 +1,5 @@
+Model: llama-3.3-70b-versatile (Groq)
+task_1: 0.7500
+task_2: 0.9803
+task_3: 1.0000
+average: 0.9101

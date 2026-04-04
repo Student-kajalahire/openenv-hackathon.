@@ -1,0 +1,6 @@
+openenv-core
+fastapi>=0.100
+uvicorn[standard]
+pydantic>=2.0
+pandas>=2.0
+numpy
