@@ -20,6 +20,11 @@ app = create_app(
     max_concurrent_envs=5,
 )
 
+@app.get("/")
+def read_root():
+    return {"status": "ok", "message": "Data Analyst OpenEnv Server is Running!"}
+
+
 def main(host: str = "0.0.0.0", port: int = 7860):
     import uvicorn
     uvicorn.run(app, host=host, port=port)
