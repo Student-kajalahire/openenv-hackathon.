@@ -14,11 +14,7 @@ import os
 import sys
 import time
 
-from dotenv import load_dotenv
 from openai import OpenAI
-
-# Load the API key from the .env file automatically!
-load_dotenv()
 
 # ── Import our environment client and action model ────────────────────────────
 sys.path.insert(0, os.path.dirname(__file__))
@@ -80,8 +76,7 @@ def run_task(task_id: int) -> float:
 
     with DataAnalystEnv(base_url=BASE_URL).sync() as env:
         # Reset environment for this task
-        result = env.reset(task_id=task_id)
-        obs = result.observation
+        obs = env.reset(task_id=task_id)
 
         messages = [
             {"role": "system",  "content": SYSTEM_PROMPT},
@@ -124,9 +119,6 @@ def run_task(task_id: int) -> float:
             print(f"  Score: {obs.current_score:.4f} | Done: {result.done}")
 
             if result.done:
-                if obs.df_preview:
-                    print("\n  [FINAL CLEANED DATA PREVIEW]")
-                    print("  " + "\n  ".join(obs.df_preview.split("\n")) + "\n")
                 break
 
             # Groq free tier rate limit: ~30 req/min → small delay
