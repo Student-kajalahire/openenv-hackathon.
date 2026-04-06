@@ -1,4 +1,4 @@
-# server/app.py — FastAPI setup using OpenEnv's create_fastapi_app()
+# server/app.py — FastAPI setup using OpenEnv's create_app()
 import sys
 import os
 
@@ -8,12 +8,21 @@ project_root = os.path.dirname(server_dir)
 sys.path.insert(0, server_dir)
 sys.path.insert(0, project_root)
 
-from openenv.core.env_server import create_fastapi_app
+from openenv.core.env_server.http_server import create_app
 from environment import DataAnalystEnvironment
 from models import DataAnalystAction, DataAnalystObservation
 
-app = create_fastapi_app(
-    env=DataAnalystEnvironment,
-    action_cls=DataAnalystAction,
-    observation_cls=DataAnalystObservation,
+app = create_app(
+    DataAnalystEnvironment,
+    DataAnalystAction,
+    DataAnalystObservation,
+    env_name="data_analyst",
+    max_concurrent_envs=5,
 )
+
+def main(host: str = "0.0.0.0", port: int = 7860):
+    import uvicorn
+    uvicorn.run(app, host=host, port=port)
+
+if __name__ == "__main__":
+    main()
