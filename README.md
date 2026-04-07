@@ -1,3 +1,12 @@
+---
+title: Data Analyst Sandbox
+emoji: 📊
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+pinned: false
+---
+
 <div align="center">
   <br />
   <h1>📊 Data Analyst Sandbox</h1>

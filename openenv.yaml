@@ -1,37 +1,6 @@
-name: data-analyst-env
-description: >
-  A real-world OpenEnv environment where an AI agent acts as a Data Analyst.
-  The agent receives messy CSV files and must write Pandas code to clean,
-  transform, and analyze the data across 3 tasks of increasing difficulty.
-  Rewards are given based on how closely the agent's output matches a
-  hidden ground-truth CSV — enabling partial progress scoring throughout
-  the entire trajectory.
-version: "1.0.0"
-author: "openenv-hackathon"
-tags:
-  - openenv
-  - data-cleaning
-  - pandas
-  - real-world
-  - code-execution
-tasks:
-  - id: task_1
-    name: "Drop & Strip"
-    difficulty: easy
-    description: >
-      Strip whitespace from column names and string values,
-      drop duplicate rows, and remove a junk 'Unnamed: 0' column
-      from a messy CRM export CSV.
-  - id: task_2
-    name: "Standardize & Merge"
-    difficulty: medium
-    description: >
-      Parse 4 different date formats in a users CSV into ISO-8601,
-      then left-join a transactions CSV onto it by user_id.
-  - id: task_3
-    name: "Impute & Aggregate"
-    difficulty: hard
-    description: >
-      Impute missing 'department' from a job_title mapping,
-      fill missing 'salary' with department median,
-      then produce a grouped mean-salary-per-department report.
+spec_version: 1
+name: data_analyst_env
+type: space
+runtime: fastapi
+app: server.app:app
+port: 7860
