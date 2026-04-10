@@ -6,6 +6,9 @@ import sys
 import time
 from typing import List, Optional
 
+from dotenv import load_dotenv
+load_dotenv()
+
 from openai import OpenAI
 
 # ── Environment Variables for Submission Compliance ──────────────────────────────────
@@ -15,7 +18,7 @@ HF_TOKEN     = os.getenv("HF_TOKEN", "")
 
 # Load our local client. (Local testing works against port 7860)
 sys.path.insert(0, os.path.dirname(__file__))
-from client import DataAnalystEnv, DataAnalystAction
+from client import DataAnalystEnv, DataAnalystAction  # type: ignore
 
 client = OpenAI(
     api_key=HF_TOKEN or "dummy_key_if_missing",
@@ -43,67 +46,90 @@ def extract_code(text: str) -> str:
         text = "\n".join(lines).strip()
     return text
 
+def log_start(task: str, env: str, model: str) -> None:
+    print(f"[START] task={task} env={env} model={model}", flush=True)
+
+def log_step(step: int, action: str, reward: float, done: bool, error: Optional[str]) -> None:
+    error_val = str(error).replace("\n", " ").replace("\r", "") if error else "null"
+    done_val = str(done).lower()
+    action_val = repr(action)
+    print(
+        f"[STEP] step={step} action={action_val} reward={reward:.2f} done={done_val} error={error_val}",
+        flush=True,
+    )
+
+def log_end(success: bool, steps: int, score: float, rewards: List[float]) -> None:
+    rewards_str = ",".join(f"{r:.2f}" for r in rewards)
+    print(f"[END] success={str(success).lower()} steps={steps} score={score:.3f} rewards={rewards_str}", flush=True)
+
 def run_task(task_id: int):
-    # Mandatory START structured log
-    print("[START]", flush=True)
+    task_name = f"task_{task_id}"
+    log_start(task=task_name, env="data-analyst-sandbox", model=MODEL_NAME)
     
+    rewards: List[float] = []
+    steps_taken = 0
     score = 0.0
-    with DataAnalystEnv(base_url=ENV_URL).sync() as env:
-        result = env.reset(task_id=task_id)
-        obs = result.observation
+    success = False
 
-        messages = [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": f"Task Goal:\n{obs.task_description}"},
-        ]
-
-        for step in range(1, MAX_STEPS + 1):
-            if result.done:
-                break
-                
-            try:
-                # 1. Call LLM
-                response = client.chat.completions.create(
-                    model=MODEL_NAME,
-                    messages=messages,
-                    temperature=0.1,
-                    max_tokens=2048,
-                )
-                raw_reply = response.choices[0].message.content or "print('No code generated')"
-                python_code = extract_code(raw_reply)
-            except Exception as e:
-                python_code = f"print('LLM Error: {str(e)}')"
-                raw_reply = python_code
-
-            # 2. Add assistant response to history
-            messages.append({"role": "assistant", "content": raw_reply})
-
-            # 3. Execute step in environment
-            result = env.step(DataAnalystAction(python_code=python_code))
+    try:
+        with DataAnalystEnv(base_url=ENV_URL).sync() as env:
+            result = env.reset(task_id=task_id)
             obs = result.observation
-            score = obs.current_score
-            
-            # Mandatory STEP structured log
-            # The standard hackathon format expects specific variables like `reward`, `done`, `step_count`
-            print(f"[STEP] step_count={step}, action={repr(python_code[:50]) + '...'}, reward={result.reward}, done={result.done}", flush=True)
 
-            # 4. Add environment feedback to history
-            feedback = f"Execution output:\n{obs.execution_output}\nScore: {score}\nErrors: {obs.error_message}"
-            messages.append({"role": "user", "content": feedback})
-            
-            # Rate limiting buffer since runtime allows up to 20 mins
-            time.sleep(2)
-            
-            if result.done:
-                break
+            messages = [
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": f"Task Goal:\n{obs.task_description}"},
+            ]
 
-    # Mandatory END structured log
-    print(f"[END] final_score={score}", flush=True)
+            for step in range(1, MAX_STEPS + 1):
+                if result.done:
+                    break
+                    
+                try:
+                    response = client.chat.completions.create(
+                        model=MODEL_NAME,
+                        messages=messages,
+                        temperature=0.1,
+                        max_tokens=2048,
+                    )
+                    raw_reply = response.choices[0].message.content or "print('No code generated')"
+                    python_code = extract_code(raw_reply)
+                except Exception as e:
+                    python_code = f"print('LLM Error: {str(e)}')"
+                    raw_reply = python_code
+
+                messages.append({"role": "assistant", "content": raw_reply})
+
+                result = env.step(DataAnalystAction(python_code=python_code))
+                obs = result.observation
+                
+                reward = result.reward or 0.0
+                done = result.done
+                error = obs.error_message
+                score = obs.current_score
+
+                rewards.append(reward)
+                steps_taken = step
+                
+                log_step(step=step, action=python_code, reward=reward, done=done, error=error)
+
+                feedback = f"Execution output:\n{obs.execution_output}\nScore: {score}\nErrors: {obs.error_message}"
+                messages.append({"role": "user", "content": feedback})
+                
+                time.sleep(2)
+                
+                if done:
+                    break
+                    
+            success = score >= 0.8
+
+    except Exception as e:
+        print(f"[DEBUG] Environment execution error: {e}", flush=True)
+    finally:
+        log_end(success=success, steps=steps_taken, score=score, rewards=rewards)
 
 def main():
     for task_id in [1, 2, 3]:
-        # The hackathon evaluator requires [START], [STEP], [END] per episode typically.
-        # This will run all 3 tasks in sequence.
         run_task(task_id)
 
 if __name__ == "__main__":

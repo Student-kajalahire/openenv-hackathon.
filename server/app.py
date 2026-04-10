@@ -9,8 +9,8 @@ sys.path.insert(0, server_dir)
 sys.path.insert(0, project_root)
 
 from openenv.core.env_server.http_server import create_app
-from environment import DataAnalystEnvironment
-from models import DataAnalystAction, DataAnalystObservation
+from environment import DataAnalystEnvironment  # type: ignore
+from models import DataAnalystAction, DataAnalystObservation  # type: ignore
 
 app = create_app(
     DataAnalystEnvironment,

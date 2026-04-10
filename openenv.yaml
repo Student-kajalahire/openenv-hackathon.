@@ -4,3 +4,15 @@ type: space
 runtime: fastapi
 app: server.app:app
 port: 7860
+
+# Re-added the mandatory Task definitions overwritten by the previous branch merge
+tasks:
+  - id: 1
+    name: "Task 1 (Easy) — Drop & Strip"
+    description: "Clean a messy CRM sales export by stripping whitespace and dropping duplicates."
+  - id: 2
+    name: "Task 2 (Medium) — Standardize & Merge"
+    description: "Parse varied date formats and merge users with transactions."
+  - id: 3
+    name: "Task 3 (Hard) — Impute & Aggregate"
+    description: "Impute missing salaries with median logic and output the aggregated mean table."

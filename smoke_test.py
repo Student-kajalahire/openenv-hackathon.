@@ -32,7 +32,7 @@ print(f"Reward: {obs.reward}")
 print(f"Done  : {obs.done}")
 print(f"Output: {obs.execution_output}")
 assert obs.current_score >= 0.7, f"Task 1 score too low: {obs.current_score}"
-print("TASK 1 PASSED ✅")
+print("TASK 1 PASSED [PASSED]")
 
 
 # ── Task 2: perfect solution ──────────────────────────────────────────────────
@@ -59,7 +59,7 @@ print(f"Reward: {obs.reward}")
 print(f"Done  : {obs.done}")
 print(f"Output: {obs.execution_output}")
 assert obs.current_score >= 0.7, f"Task 2 score too low: {obs.current_score}"
-print("TASK 2 PASSED ✅")
+print("TASK 2 PASSED [PASSED]")
 
 
 # ── Task 3: perfect solution ──────────────────────────────────────────────────
@@ -96,9 +96,9 @@ print(f"Reward: {obs.reward}")
 print(f"Done  : {obs.done}")
 print(f"Preview:\n{obs.df_preview}")
 assert obs.current_score >= 0.7, f"Task 3 score too low: {obs.current_score}"
-print("TASK 3 PASSED ✅")
+print("TASK 3 PASSED [PASSED]")
 
 
 print("\n" + "="*55)
-print("ALL SMOKE TESTS PASSED ✅")
+print("ALL SMOKE TESTS PASSED [PASSED]")
 print("="*55)

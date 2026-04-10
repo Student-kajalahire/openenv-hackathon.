@@ -13,7 +13,7 @@ from openenv.core.env_server import Environment
 
 # ── path setup so we can import models from the project root ──────────────────
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from models import DataAnalystAction, DataAnalystObservation, DataAnalystState
+from models import DataAnalystAction, DataAnalystObservation, DataAnalystState  # type: ignore
 
 # ── absolute path to the tasks/ directory ─────────────────────────────────────
 TASKS_DIR = os.path.join(os.path.dirname(__file__), "..", "tasks")

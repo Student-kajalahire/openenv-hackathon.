@@ -1,7 +1,7 @@
 # client.py — EnvClient subclass (what users import to connect to the environment)
 from openenv.core.env_client import EnvClient
 from openenv.core.client_types import StepResult
-from models import DataAnalystAction, DataAnalystObservation, DataAnalystState
+from models import DataAnalystAction, DataAnalystObservation, DataAnalystState  # type: ignore
 
 
 class DataAnalystEnv(EnvClient[DataAnalystAction, DataAnalystObservation, DataAnalystState]):
