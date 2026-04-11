@@ -52,7 +52,7 @@ def log_start(task: str, env: str, model: str) -> None:
 def log_step(step: int, action: str, reward: float, done: bool, error: Optional[str]) -> None:
     error_val = str(error).replace("\n", " ").replace("\r", "") if error else "null"
     done_val = str(done).lower()
-    action_val = repr(action)
+    action_val = action.replace("\n", " ").replace("\r", " ")
     print(
         f"[STEP] step={step} action={action_val} reward={reward:.2f} done={done_val} error={error_val}",
         flush=True,
@@ -63,8 +63,8 @@ def log_end(success: bool, steps: int, score: float, rewards: List[float]) -> No
     print(f"[END] success={str(success).lower()} steps={steps} score={score:.3f} rewards={rewards_str}", flush=True)
 
 def run_task(task_id: int):
-    task_name = f"task_{task_id}"
-    log_start(task=task_name, env="data-analyst-sandbox", model=MODEL_NAME)
+    task_name = f"task{task_id}"
+    log_start(task=task_name, env="data_analyst_env", model=MODEL_NAME)
     
     rewards: List[float] = []
     steps_taken = 0

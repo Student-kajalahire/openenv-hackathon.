@@ -2,8 +2,8 @@
 import sys
 sys.path.insert(0, "server")
 
-from environment import DataAnalystEnvironment
-from models import DataAnalystAction
+from environment import DataAnalystEnvironment  # type: ignore
+from models import DataAnalystAction  # type: ignore
 
 env = DataAnalystEnvironment()
 
