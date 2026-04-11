@@ -255,7 +255,7 @@ def grade_task_3(output_path: str, gold_path: str) -> float:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Reward Function  (partial progress, trajectory-level)
+# Reward Function  (research-level, trajectory-aware)
 # ─────────────────────────────────────────────────────────────────────────────
 
 def compute_reward(
@@ -264,22 +264,44 @@ def compute_reward(
     step_count: int,
     max_steps: int,
     best_so_far: float,
+    is_repeated_action: bool = False,
 ) -> float:
+    """
+    Multi-signal reward combining:
+      • Base accuracy score          (0.0–1.0)
+      • Incremental improvement      (+0.20 if score improved)
+      • Efficiency bonus             (+0.10 if solved within 3 steps)
+      • Error penalty                (-0.30 for runtime/syntax errors)
+      • Loop penalty                 (-0.20 if agent repeated same action)
+      • Slowness penalty             (-0.05 after 70% of max steps used)
+
+    Formula:
+      reward = accuracy + incremental + efficiency - errors - loops - slowness
+    """
     reward = task_score
 
-    # Penalty: syntax / runtime error in agent's code
-    if had_error:
-        reward -= 0.10
+    # ── Incremental improvement bonus ──────────────────────────────────────
+    if task_score > best_so_far:
+        reward += 0.20
 
-    # Penalty: taking too long (kicks in after 70% of max steps)
+    # ── Efficiency bonus: solved quickly ───────────────────────────────────
+    if task_score >= 0.95 and step_count <= 3:
+        reward += 0.10
+
+    # ── Error penalty: syntax / runtime error in agent's code ──────────────
+    if had_error:
+        reward -= 0.30
+
+    # ── Loop penalty: agent repeated the same action ──────────────────────
+    if is_repeated_action:
+        reward -= 0.20
+
+    # ── Slowness penalty: taking too many steps ───────────────────────────
     if step_count > int(max_steps * 0.7):
         reward -= 0.05
 
-    # Small bonus if agent improved compared to its best previous score
-    if task_score > best_so_far:
-        reward += 0.05
-
     return round(min(1.0, max(0.0, reward)), 4)
+
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -299,6 +321,7 @@ class DataAnalystEnvironment(Environment):
         self._workdir    = ""  # temp working dir per episode
         self._gold_df    = None
         self._best_score = 0.0
+        self._last_action = ""  # for loop detection
 
     # ── reset ─────────────────────────────────────────────────────────────────
     def reset(self, task_id: int = 1, seed=None, episode_id=None, **kwargs) -> DataAnalystObservation:
@@ -311,6 +334,7 @@ class DataAnalystEnvironment(Environment):
         task_id = int(task_id) if task_id in (1, 2, 3) else 1
         self._task_id    = task_id
         self._best_score = 0.0
+        self._last_action = ""
         cfg              = TASK_CONFIG[task_id]
 
         # Create a fresh isolated temp directory for this episode
@@ -361,6 +385,10 @@ class DataAnalystEnvironment(Environment):
         stdout, error = safe_exec(action.python_code, self._workdir)
         had_error     = error is not None
 
+        # Detect repeated/looping actions
+        is_repeated = (action.python_code.strip() == self._last_action.strip())
+        self._last_action = action.python_code
+
         # Grade the output
         task_score = 0.0
         df_preview = None
@@ -374,13 +402,14 @@ class DataAnalystEnvironment(Environment):
         elif not had_error:
             error = "output.csv was not created. Make sure to call df.to_csv('output.csv', index=False)"
 
-        # Compute reward with partial progress signals
+        # Compute reward with multi-signal trajectory analysis
         reward = compute_reward(
             task_score=task_score,
             had_error=had_error,
             step_count=self._state.step_count,
             max_steps=self._state.max_steps,
             best_so_far=self._best_score,
+            is_repeated_action=is_repeated,
         )
 
         if task_score > self._best_score:
